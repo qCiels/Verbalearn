@@ -1,0 +1,59 @@
+SWE401 – Chapter 5 Study Notes (Object-Oriented Design, Use Cases, and Activity Diagrams)
+
+CHAPTER 5 – OVERVIEW
+
+This document summarizes the core concepts from Chapter 5 of SWE401: Object-Oriented Design, text-based and UML use cases, and activity diagrams. It is written in full sentences so that it can be read by text-to-speech, summarized, and used to generate simple quiz questions.
+
+CHAPTER 5A – OBJECT-ORIENTED DESIGN AND RUP
+
+In object-oriented design, a class is a template that defines the structure and behavior of objects. An object is a specific instance of a class with its own attribute values and access to the class methods. Objects have attributes that store state and methods that define behavior.
+
+Inheritance represents an “is-a” or “a-kind-of” relationship between classes. A child class inherits attributes and methods from a parent class and may add new features or override existing ones. This supports reuse, extensibility, and a clearer hierarchy of concepts.
+
+Object-oriented design has several benefits. It encourages modularity because systems are built from classes and objects that can be understood in isolation. It improves reuse because well-designed classes can be used across multiple projects. It supports maintainability because changes can often be localized to specific classes. It also improves communication between developers and stakeholders by modeling real-world entities more naturally.
+
+The Rational Unified Process, or RUP, is an iterative methodology that describes when and how to apply UML during development. RUP emphasizes repeated cycles of analysis, design, implementation, and testing. The process can be combined with other software development methodologies in a hybrid approach. In RUP diagrams, the “mounds” along the horizontal axis represent the changing levels of effort in different activities over time. Although the graphical details may vary, the main idea is that RUP is iterative and cyclical.
+
+In this course, the use case diagram is the only UML diagram that we do not use in the design phase. Use case diagrams are mainly for capturing and communicating requirements in the early stages. Other diagrams, such as class diagrams and activity diagrams, are used more heavily during design.
+
+CHAPTER 5B – TEXT-BASED AND UML USE CASES
+
+Interaction in a system can be of two types. The first type is interaction between a user and the system. The second type is interaction between different parts of the system itself. Context diagrams show an external perspective of the system, but they are not UML diagrams.
+
+We do not create use cases for extremely simple functions because that would clutter the model and add unnecessary detail. Instead, we focus on significant user goals.
+
+A text-based use case is also called a use case description, and it is often written in a casual style. The name of a use case should follow the verb–noun pattern, such as “record offer” or “register student.” The ID is any number or code that uniquely identifies the use case. The description briefly explains the requirement in natural language.
+
+The trigger describes what starts the use case. There are two types of triggers: external triggers and temporal triggers. An external trigger comes from outside the system, such as a user clicking a button. A temporal trigger occurs when a certain amount of time passes or a scheduled event happens.
+
+An actor is the person or external entity responsible for the use case, and it is not necessarily the same as the entity that starts it. Preconditions are the conditions that must be true before the use case can begin. The normal course is the main scenario or main flow that describes the typical steps to complete the requirement. Optional “information for steps” can be added to clarify inputs, outputs, or system behavior at each step.
+
+Postconditions describe what is true after the use case finishes successfully. Exceptions describe rare or exceptional situations that may disrupt the normal course and require alternative handling. A fully dressed use case is a more detailed version of a casual use case and includes additional information such as alternative courses and more thoroughly documented exceptions.
+
+In UML use case diagrams, we follow specific naming and modeling rules. We should not name an actor “user”; instead, we give it the exact role, such as “Student,” “Registrar,” or “Administrator.” Use case names should be in verb–noun form, with two to four words, for clarity and consistency.
+
+The subject or system boundary is usually a rectangle, and its name should end with words like “system,” “app,” or “program,” for example “Registration System.” Inside this boundary we draw use cases as ovals. Multiplicity on associations is optional in use case diagrams.
+
+Associations represent communication links between actors and use cases, or between actors and other actors, or between use cases and other use cases. The standard association is usually a bidirectional line, indicating that both sides exchange information. If the association is drawn with an arrow, then it is unidirectional, meaning that data flows primarily in one direction. In this case, the arrow is usually a solid black arrowhead.
+
+There are four main types of relationships in UML use case diagrams. The first type is the standard association between an actor and a use case. The second type is the «include» relationship, which represents a mandatory call from one use case to another. The arrow for «include» goes from the original (calling) use case to the included use case. The third type is the «extend» relationship, which represents an optional behavior. The arrow for «extend» goes from the extending use case back to the base use case. The fourth type is generalization, which is an inheritance relationship between use cases or between actors. The arrow for generalization goes from the specialized element to the more general base element.
+
+In some slides, there are examples of incorrect use case diagrams. Common errors include use case names that do not follow the verb–noun pattern, misuse of «extend» where only one extension should exist, and unclear relationships among actors and use cases.
+
+CHAPTER 5C – ACTIVITY DIAGRAMS
+
+Activity diagrams show the dynamic behavior of a system by modeling the flow of activities. An activity diagram can only have one initial node and one final node. The initial node is usually drawn at the top-left or top-center of the diagram. The final node is usually drawn at the bottom-right or bottom-center, following a clear visual flow.
+
+The main idea in an activity diagram is to model the flow of actions and activities, not the objects themselves. However, object nodes and swimlanes can be added to improve readability and clarify responsibilities. Activities and actions are drawn as rounded rectangles and must be named using a verb–noun style, such as “validate input” or “generate report.” Every activity should have at least one incoming flow and at least one outgoing flow, so that there are no isolated or dangling actions.
+
+An action is a simple, indivisible task. An activity may represent a group or a set of actions and other activities. While object nodes and object flows are supported in UML, they are not mandatory for this course.
+
+Decision nodes are used to represent branching based on conditions. We must always write the guard conditions in square brackets on the outgoing flows from a decision node, such as “[valid]” and “[invalid].” A merge node can be used to recombine alternative flows, but it is not always mandatory. Using too many merges can make the diagram harder to read.
+
+When we introduce concurrency, we use fork nodes and join nodes. A fork node splits the flow into multiple concurrent paths. A join node synchronizes these paths back into a single flow. There is only one final node in the activity diagram, so we need a join node to ensure that all important concurrent activities finish before the final node is reached. A final-flow node can be used to stop a specific flow, but if it is used incorrectly it may terminate the entire system execution. That is why final-flow nodes are mainly paired with forks and used carefully.
+
+Swimlanes are visual columns or rows that divide the activity diagram into regions assigned to different objects or roles. The first swimlane should usually contain the most important object. Remaining swimlanes should be arranged to minimize crossing lines. Swimlanes are not required; they are used primarily to improve readability and to clarify which actor or component is responsible for each action.
+
+We should always try to minimize line crossings so that the diagram remains easy to understand. The layout can be top-to-bottom or left-to-right, as long as the flow is clear and consistent.
+
+We can convert one text-based use case directly into one activity diagram. This is very important. External actions that are outside the system, such as purely manual user steps, do not need to be drawn if they are not vital for understanding the system behavior. Conditional statements in the tex

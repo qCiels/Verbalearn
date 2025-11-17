@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verbalearn – Minimal Prototype</title>
+    <style>
+        :root {
+            font-family: Arial, sans-serif;
+            background-color: #111827;
+            color: #e5e7eb;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #1f2937;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #374151;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        header span {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        main {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+        }
+        .column {
+            flex: 1;
+            background: #111827;
+        }
+        .panel {
+            background: #1f2937;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #374151;
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .panel p {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        label {
+            font-size: 13px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #4b5563;
+            background: #030712;
+            color: #e5e7eb;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        button {
+            cursor: pointer;
+            border-radius: 6px;
+            border: none;
+            padding: 8px 12px;
+            font-size: 13px;
+            background: #2563eb;
+            color: white;
+            margin-right: 6px;
+            margin-top: 4px;
+        }
+        button.secondary {
+            background: #374151;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+        .hidden {
+            display: none;
+        }
+        .status {
+            font-size: 12px;
+            color: #93c5fd;
+            margin-top: 4px;
+        }
+        .error {
+            color: #fca5a5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #374151;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+        ul.simple-list {
+            list-style: none;
+            padding-left: 0;
+            font-size: 13px;
+        }
+        ul.simple-list li {
+            margin-bottom: 4px;
+        }
+        .progress-stat {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .small {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        .quiz-question {
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 6px;
+            background: #111827;
+            border: 1px solid #374151;
+        }
+        .quiz-question span {
+            display: block;
+            margin-bottom: 4px;
+        }
+        .pill {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #065f46;
+            font-size: 11px;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Verbalearn</h1>
+        <span>Minimal Accessible Learning Prototype</span>
+    </div>
+    <div id="currentUserDisplay" class="small">Not signed in</div>
+</header>
+
+<main>
+    <!-- LEFT COLUMN: Auth + Upload + TTS -->
+    <div class="column">
+        <div class="panel" id="authPanel">
+            <h2>Sign in / Register</h2>
+            <p>For this prototype, type a name and press enter. No real authentication is implemented.</p>
+            <label for="userNameInput">Name</label>
+            <input type="text" id="userNameInput" placeholder="e.g. Omar">
+            <label for="userEmailInput">Email (optional)</label>
+            <input type="email" id="userEmailInput" placeholder="e.g. name@example.com">
+            <button id="authButton">Enter</button>
+            <button id="logoutButton" class="secondary hidden">Sign out</button>
+            <div id="authStatus" class="status"></div>
+        </div>
+
+        <div class="panel hidden" id="ttsSettingsPanel">
+            <h2>Accessibility Settings</h2>
+            <p>Basic text-to-speech settings stored per browser (simulating preferences).</p>
+            <label for="speechRateInput">Speech rate (0.5 – 2, default 1)</label>
+            <input type="number" id="speechRateInput" min="0.5" max="2" step="0.1" value="1">
+            <label for="speechPitchInput">Pitch (0.5 – 2, default 1)</label>
+            <input type="number" id="speechPitchInput" min="0.5" max="2" step="0.1" value="1">
+            <button id="saveSettingsButton">Save settings</button>
+            <div id="settingsStatus" class="status"></div>
+        </div>
+
+        <div class="panel hidden" id="uploadPanel">
+            <h2>Upload Study Material <span class="badge">FR-3 + FR-6</span></h2>
+            <p>You can paste text directly or upload a simple <code>.txt</code> file.</p>
+            <label for="docTitleInput">Document title</label>
+            <input type="text" id="docTitleInput" placeholder="e.g. Data Structures Lecture 1">
+            <label>Upload text file</label>
+            <input type="file" id="fileInput" accept=".txt">
+            <div class="small">Or paste text manually:</div>
+            <textarea id="docTextInput" placeholder="Paste study text here..."></textarea>
+            <button id="saveDocButton">Save document</button>
+            <div id="uploadStatus" class="status"></div>
+        </div>
+
+        <div class="panel hidden" id="ttsPanel">
+            <h2>Listen to Document <span class="badge">FR-6</span></h2>
+            <label for="ttsDocSelect">Select document</label>
+            <select id="ttsDocSelect"></select>
+            <button id="playDocButton">Play</button>
+            <button id="stopDocButton" class="secondary">Stop</button>
+            <div class="small">Uses browser speech synthesis as a placeholder for real TTS APIs.</div>
+            <div id="ttsStatus" class="status"></div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Summary + Quiz + Progress -->
+    <div class="column">
+        <div class="panel hidden" id="summaryPanel">
+            <h2>Summarize Content <span class="badge">FR-7</span></h2>
+            <label for="summaryDocSelect">Select document</label>
+            <select id="summaryDocSelect"></select>
+            <label for="summaryLengthSelect">Summary length</label>
+            <select id="summaryLengthSelect">
+                <option value="brief">Brief</option>
+                <option value="standard" selected>Standard</option>
+                <option value="extended">Extended</option>
+            </select>
+            <button id="generateSummaryButton">Generate summary</button>
+            <button id="speakSummaryButton" class="secondary" disabled>Speak summary</button>
+            <div id="summaryOutput" class="status"></div>
+        </div>
+
+        <div class="panel hidden" id="quizPanel">
+            <h2>Personalized Quiz <span class="badge">FR-8</span></h2>
+            <p>Generates simple “fill the missing word” questions from the selected document.</p>
+            <label for="quizDocSelect">Select document</label>
+            <select id="quizDocSelect"></select>
+            <button id="generateQuizButton">Generate quiz</button>
+            <div id="quizContainer"></div>
+            <button id="submitQuizButton" class="hidden">Submit answers</button>
+            <div id="quizStatus" class="status"></div>
+        </div>
+
+        <div class="panel hidden" id="progressPanel">
+            <h2>Progress & Analytics <span class="badge">FR-9</span></h2>
+            <div id="progressStats">
+                <div class="progress-stat">Documents uploaded: <span id="statDocs">0</span></div>
+                <div class="progress-stat">Quizzes taken: <span id="statQuizzes">0</span></div>
+                <div class="progress-stat">Average quiz score: <span id="statAvgScore">–</span></div>
+            </div>
+            <h3 style="font-size:14px;margin-top:12px;">Quiz history</h3>
+            <ul id="quizHistoryList" class="simple-list"></ul>
+            <button id="exportProgressButton" class="secondary">Export progress (JSON)</button>
+            <div id="progressStatus" class="status"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    (function () {
+        // Simple in-browser state
+        const STORAGE_KEY = "verbalearnPrototypeState";
+
+        const defaultState = {
+            currentUser: null,
+            users: {}, // key: name, value: {email, settings, documents, quizzes}
+        };
+
+        let state = loadState();
+
+        // DOM references
+        const currentUserDisplay = document.getElementById("currentUserDisplay");
+
+        const authPanel = document.getElementById("authPanel");
+        const userNameInput = document.getElementById("userNameInput");
+        const userEmailInput = document.getElementById("userEmailInput");
+        const authButton = document.getElementById("authButton");
+        const logoutButton = document.getElementById("logoutButton");
+        const authStatus = document.getElementById("authStatus");
+
+        const ttsSettingsPanel = document.getElementById("ttsSettingsPanel");
+        const speechRateInput = document.getElementById("speechRateInput");
+        const speechPitchInput = document.getElementById("speechPitchInput");
+        const saveSettingsButton = document.getElementById("saveSettingsButton");
+        const settingsStatus = document.getElementById("settingsStatus");
+
+        const uploadPanel = document.getElementById("uploadPanel");
+        const docTitleInput = document.getElementById("docTitleInput");
+        const fileInput = document.getElementById("fileInput");
+        const docTextInput = document.getElementById("docTextInput");
+        const saveDocButton = document.getElementById("saveDocButton");
+        const uploadStatus = document.getElementById("uploadStatus");
+
+        const ttsPanel = document.getElementById("ttsPanel");
+        const ttsDocSelect = document.getElementById("ttsDocSelect");
+        const playDocButton = document.getElementById("playDocButton");
+        const stopDocButton = document.getElementById("stopDocButton");
+        const ttsStatus = document.getElementById("ttsStatus");
+
+        const summaryPanel = document.getElementById("summaryPanel");
+        const summaryDocSelect = document.getElementById("summaryDocSelect");
+        const summaryLengthSelect = document.getElementById("summaryLengthSelect");
+        const generateSummaryButton = document.getElementById("generateSummaryButton");
+        const speakSummaryButton = document.getElementById("speakSummaryButton");
+        const summaryOutput = document.getElementById("summaryOutput");
+
+        const quizPanel = document.getElementById("quizPanel");
+        const quizDocSelect = document.getElementById("quizDocSelect");
+        const generateQuizButton = document.getElementById("generateQuizButton");
+        const quizContainer = document.getElementById("quizContainer");
+        const submitQuizButton = document.getElementById("submitQuizButton");
+        const quizStatus = document.getElementById("quizStatus");
+
+        const progressPanel = document.getElementById("progressPanel");
+        const statDocs = document.getElementById("statDocs");
+        const statQuizzes = document.getElementById("statQuizzes");
+        const statAvgScore = document.getElementById("statAvgScore");
+        const quizHistoryList = document.getElementById("quizHistoryList");
+        const exportProgressButton = document.getElementById("exportProgressButton");
+        const progressStatus = document.getElementById("progressStatus");
+
+        let currentSummaryText = "";
+        let currentQuizQuestions = [];
+
+        // Utility: load and save
+        function loadState() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (!stored) return structuredClone(defaultState);
+                const parsed = JSON.parse(stored);
+                return Object.assign(structuredClone(defaultState), parsed);
+            } catch (e) {
+                console.warn("Failed to load state:", e);
+                return structuredClone(defaultState);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Failed to save state:", e);
+            }
+        }
+
+        function getCurrentUser() {
+            if (!state.currentUser) return null;
+            return state.users[state.currentUser] || null;
+        }
+
+        function ensureUser(name, email) {
+            if (!state.users[name]) {
+                state.users[name] = {
+                    email: email || "",
+                    settings: {
+                        speechRate: 1,
+                        speechPitch: 1
+                    },
+                    documents: [], // {id, title, text, createdAt}
+                    quizzes: []    // {id, docId, score, total, createdAt}
+                };
+            } else if (email && !state.users[name].email) {
+                state.users[name].email = email;
+            }
+            state.currentUser = name;
+            saveState();
+        }
+
+        // UI updates
+        function refreshUserUI() {
+            const user = getCurrentUser();
+            if (!user) {
+                currentUserDisplay.textContent = "Not signed in";
+                logoutButton.classList.add("hidden");
+                ttsSettingsPanel.classList.add("hidden");
+                uploadPanel.classList.add("hidden");
+                ttsPanel.classList.add("hidden");
+                summaryPanel.classList.add("hidden");
+                quizPanel.classList.add("hidden");
+                progressPanel.classList.add("hidden");
+                return;
+            }
+
+            currentUserDisplay.textContent = "Signed in as " + state.currentUser;
+            logoutButton.classList.remove("hidden");
+            ttsSettingsPanel.classList.remove("hidden");
+            uploadPanel.classList.remove("hidden");
+            ttsPanel.classList.remove("hidden");
+            summaryPanel.classList.remove("hidden");
+            quizPanel.classList.remove("hidden");
+            progressPanel.classList.remove("hidden");
+
+            // Fill settings
+            speechRateInput.value = user.settings.speechRate || 1;
+            speechPitchInput.value = user.settings.speechPitch || 1;
+
+            // Update document dropdowns
+            populateDocumentSelect(ttsDocSelect, user.documents);
+            populateDocumentSelect(summaryDocSelect, user.documents);
+            populateDocumentSelect(quizDocSelect, user.documents);
+
+            refreshProgressUI();
+        }
+
+        function populateDocumentSelect(selectEl, docs) {
+            selectEl.innerHTML = "";
+            if (!docs || docs.length === 0) {
+                const opt = document.createElement("option");
+                opt.value = "";
+                opt.textContent = "No documents yet";
+                selectEl.appendChild(opt);
+                selectEl.disabled = true;
+            } else {
+                selectEl.disabled = false;
+                for (const doc of docs) {
+                    const opt = document.createElement("option");
+                    opt.value = doc.id;
+                    opt.textContent = doc.title;
+                    selectEl.appendChild(opt);
+                }
+            }
+        }
+
+        function refreshProgressUI() {
+            const user = getCurrentUser();
+            if (!user) return;
+            statDocs.textContent = user.documents.length;
+            statQuizzes.textContent = user.quizzes.length;
+
+            if (user.quizzes.length === 0) {
+                statAvgScore.textContent = "–";
+            } else {
+                const sum = user.quizzes.reduce((acc, q) => acc + (q.score / q.total), 0);
+                const avg = (sum / user.quizzes.length) * 100;
+                statAvgScore.textContent = avg.toFixed(1) + "%";
+            }
+
+            quizHistoryList.innerHTML = "";
+            user.quizzes
+                .slice()
+                .sort((a, b) => b.createdAt - a.createdAt)
+                .forEach(q => {
+                    const li = document.createElement("li");
+                    const doc = user.documents.find(d => d.id === q.docId);
+                    const title = doc ? doc.title : "Unknown document";
+                    const date = new Date(q.createdAt).toLocaleString();
+                    li.innerHTML =
+                        `<span class="pill">` + (q.score + "/" + q.total) + `</span>` +
+                        title + ` <span class="small">(` + date + `)</span>`;
+                    quizHistoryList.appendChild(li);
+                });
+        }
+
+        // Text-to-speech helper
+        function speakText(text) {
+            if (!("speechSynthesis" in window)) {
+                alert("Speech synthesis is not supported in this browser.");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            const user = getCurrentUser();
+            if (user) {
+                utterance.rate = user.settings.speechRate || 1;
+                utterance.pitch = user.settings.speechPitch || 1;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Simple summarizer: take some sentences based on requested length
+        function summarize(text, lengthMode) {
+            const sentences = text
+                .replace(/\s+/g, " ")
+                .split(/(?<=[.!?])\s+/)
+                .filter(s => s.trim().length > 0);
+
+            if (sentences.length === 0) return "";
+
+            let count;
+            switch (lengthMode) {
+                case "brief":
+                    count = Math.min(2, sentences.length);
+                    break;
+                case "extended":
+                    count = Math.min(6, sentences.length);
+                    break;
+                case "standard":
+                default:
+                    count = Math.min(4, sentences.length);
+            }
+            return sentences.slice(0, count).join(" ");
+        }
+
+        // Quiz generation: pick sentences and blank a word
+        function generateQuizFromText(text, maxQuestions = 5) {
+            const sentences = text
+                .replace(/\s+/g, " ")
+                .split(/(?<=[.!?])\s+/)
+                .filter(s => s.trim().length >= 30); // ignore very short sentences
+
+            if (sentences.length === 0) return [];
+
+            const shuffled = sentences
+                .map(s => ({ s, r: Math.random() }))
+                .sort((a, b) => a.r - b.r)
+                .map(o => o.s);
+
+            const questions = [];
+            const stopWords = new Set([
+                "the", "a", "an", "and", "or", "for", "with", "to", "of",
+                "in", "on", "at", "by", "is", "are", "was", "were", "it",
+                "this", "that", "these", "those", "as"
+            ]);
+
+            for (const sentence of shuffled) {
+                const words = sentence.split(" ");
+                const candidateIndexes = [];
+                for (let i = 0; i < words.length; i++) {
+                    const clean = words[i].toLowerCase().replace(/[^a-z0-9]/g, "");
+                    if (clean.length > 3 && !stopWords.has(clean)) {
+                        candidateIndexes.push(i);
+                    }
+                }
+                if (candidateIndexes.length === 0) continue;
+                const idx = candidateIndexes[Math.floor(Math.random() * candidateIndexes.length)];
+                const answer = words[idx].replace(/[^a-zA-Z0-9]/g, "");
+                const displayWords = words.slice();
+                displayWords[idx] = "____";
+                const questionText = displayWords.join(" ");
+                questions.push({
+                    questionText,
+                    answer,
+                });
+                if (questions.length >= maxQuestions) break;
+            }
+            return questions;
+        }
+
+        // Event handlers
+        authButton.addEventListener("click", () => {
+            const name = userNameInput.value.trim();
+            const email = userEmailInput.value.trim();
+            if (!name) {
+                authStatus.textContent = "Please enter a name to continue.";
+                authStatus.classList.add("error");
+                return;
+            }
+            authStatus.classList.remove("error");
+            ensureUser(name, email);
+            authStatus.textContent = "You are now signed in as " + name + ".";
+            refreshUserUI();
+        });
+
+        logoutButton.addEventListener("click", () => {
+            state.currentUser = null;
+            saveState();
+            authStatus.textContent = "Signed out.";
+            refreshUserUI();
+        });
+
+        saveSettingsButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user) return;
+            const rate = parseFloat(speechRateInput.value) || 1;
+            const pitch = parseFloat(speechPitchInput.value) || 1;
+            user.settings.speechRate = Math.max(0.5, Math.min(2, rate));
+            user.settings.speechPitch = Math.max(0.5, Math.min(2, pitch));
+            saveState();
+            settingsStatus.textContent = "Settings saved.";
+        });
+
+        // File upload: read TXT file into textarea
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+            if (!file.name.toLowerCase().endsWith(".txt")) {
+                uploadStatus.textContent = "Only .txt files are supported in this prototype.";
+                uploadStatus.classList.add("error");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                docTextInput.value = e.target.result;
+                uploadStatus.textContent = "File loaded into text area.";
+                uploadStatus.classList.remove("error");
+            };
+            reader.readAsText(file);
+        });
+
+        saveDocButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user) return;
+            const title = docTitleInput.value.trim();
+            const text = docTextInput.value.trim();
+            if (!title || !text) {
+                uploadStatus.textContent = "Please provide both a title and some text.";
+                uploadStatus.classList.add("error");
+                return;
+            }
+            uploadStatus.classList.remove("error");
+
+            const doc = {
+                id: "doc-" + Date.now(),
+                title,
+                text,
+                createdAt: Date.now()
+            };
+            user.documents.push(doc);
+            saveState();
+            docTitleInput.value = "";
+            docTextInput.value = "";
+            fileInput.value = "";
+            uploadStatus.textContent = "Document saved.";
+            refreshUserUI();
+        });
+
+        playDocButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user || user.documents.length === 0) return;
+            const docId = ttsDocSelect.value;
+            const doc = user.documents.find(d => d.id === docId);
+            if (!doc) {
+                ttsStatus.textContent = "Please select a document.";
+                ttsStatus.classList.add("error");
+                return;
+            }
+            ttsStatus.classList.remove("error");
+            ttsStatus.textContent = "Playing document...";
+            speakText(doc.text);
+        });
+
+        stopDocButton.addEventListener("click", () => {
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            ttsStatus.textContent = "Playback stopped.";
+        });
+
+        generateSummaryButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user || user.documents.length === 0) return;
+            const docId = summaryDocSelect.value;
+            const doc = user.documents.find(d => d.id === docId);
+            if (!doc) {
+                summaryOutput.textContent = "Please select a document.";
+                summaryOutput.classList.add("error");
+                return;
+            }
+            summaryOutput.classList.remove("error");
+            const mode = summaryLengthSelect.value;
+            const result = summarize(doc.text, mode);
+            currentSummaryText = result;
+            summaryOutput.textContent = result || "Not enough content to summarize.";
+            speakSummaryButton.disabled = !result;
+        });
+
+        speakSummaryButton.addEventListener("click", () => {
+            if (!currentSummaryText) return;
+            speakText(currentSummaryText);
+        });
+
+        generateQuizButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user || user.documents.length === 0) return;
+            const docId = quizDocSelect.value;
+            const doc = user.documents.find(d => d.id === docId);
+            if (!doc) {
+                quizStatus.textContent = "Please select a document.";
+                quizStatus.classList.add("error");
+                return;
+            }
+            quizStatus.classList.remove("error");
+
+            currentQuizQuestions = generateQuizFromText(doc.text, 5);
+            quizContainer.innerHTML = "";
+
+            if (currentQuizQuestions.length === 0) {
+                quizStatus.textContent = "Not enough rich text to generate questions.";
+                submitQuizButton.classList.add("hidden");
+                return;
+            }
+
+            currentQuizQuestions.forEach((q, index) => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "quiz-question";
+                const textSpan = document.createElement("span");
+                textSpan.textContent = (index + 1) + ") " + q.questionText;
+                const input = document.createElement("input");
+                input.type = "text";
+                input.dataset.index = index.toString();
+                input.placeholder = "Your answer";
+                wrapper.appendChild(textSpan);
+                wrapper.appendChild(input);
+                quizContainer.appendChild(wrapper);
+            });
+
+            submitQuizButton.classList.remove("hidden");
+            quizStatus.textContent = "Quiz generated. Fill the blanks and submit.";
+        });
+
+        submitQuizButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user || currentQuizQuestions.length === 0) return;
+            const docId = quizDocSelect.value;
+
+            let correct = 0;
+            const inputs = quizContainer.querySelectorAll("input[type='text']");
+            inputs.forEach(input => {
+                const idx = parseInt(input.dataset.index, 10);
+                const expected = currentQuizQuestions[idx].answer.toLowerCase();
+                const actual = (input.value || "").trim().toLowerCase();
+                if (actual === expected) {
+                    correct++;
+                    input.style.borderColor = "#16a34a";
+                } else {
+                    input.style.borderColor = "#dc2626";
+                }
+            });
+
+            const total = currentQuizQuestions.length;
+            const scorePercent = (correct / total) * 100;
+            quizStatus.textContent =
+                "You scored " + correct + " / " + total + " (" + scorePercent.toFixed(1) + "%).";
+
+            const quizRecord = {
+                id: "quiz-" + Date.now(),
+                docId,
+                score: correct,
+                total,
+                createdAt: Date.now()
+            };
+            user.quizzes.push(quizRecord);
+            saveState();
+            refreshProgressUI();
+        });
+
+        exportProgressButton.addEventListener("click", () => {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const exportObj = {
+                user: state.currentUser,
+                email: user.email,
+                documents: user.documents.map(d => ({
+                    id: d.id,
+                    title: d.title,
+                    createdAt: d.createdAt
+                })),
+                quizzes: user.quizzes
+            };
+
+            const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "verbalearn_progress_" + state.currentUser + ".json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            progressStatus.textContent = "Progress exported as JSON file.";
+        });
+
+        // Initialize
+        refreshUserUI();
+    })();
+</script>
+</body>
+</html>
